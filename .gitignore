@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# UV / Virtual environment
+.venv/
+
+# Testing & Linting
+.pytest_cache/
+.coverage
+htmlcov/
+
+# CMake & IDE
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+*.ninja
+.ninja_*
+compile_commands.json
+.vscode/
+.idea/

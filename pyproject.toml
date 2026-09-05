@@ -1,0 +1,31 @@
+[build-system]
+requires = ["scikit-build-core>=0.10.0", "nanobind>=2.4.0"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "npp"
+version = "0.1.0"
+description = "High-performance Python bindings for NVIDIA NPP (Image Processing)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=2.0.0",
+    "opencv-python>=4.10.0",
+    "matplotlib>=3.9.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "scikit-build-core>=0.10.0",
+    "nanobind>=2.4.0",
+    "cmake>=3.28",
+    "ninja>=1.11",
+]
+
+[tool.scikit-build]
+cmake.version = ">=3.24"
+ninja.version = ">=1.11"
+build-dir = "build/{wheel_tag}"
+cmake.build-type = "Release"
+wheel.packages = ["src/npp"]
