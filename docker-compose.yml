@@ -1,0 +1,28 @@
+services:
+  npp-jupyter:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: npp-jupyterlab
+    ports:
+      - "8888:8888"
+    volumes:
+      # Mount host notebooks directory to persist experiments and notebooks
+      - ./notebooks:/workspace/notebooks
+      # Mount examples for interactive benchmarking & demonstration
+      - ./examples:/workspace/examples
+      # Mount source directory for live Python code changes
+      - ./src:/workspace/src
+      # Mount tests for validation
+      - ./tests:/workspace/tests
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility,video
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    restart: unless-stopped

@@ -14,6 +14,12 @@ dependencies = [
     "matplotlib>=3.9.0",
 ]
 
+[project.optional-dependencies]
+jupyter = [
+    "jupyterlab>=4.0.0",
+    "ipywidgets>=8.0.0",
+]
+
 [dependency-groups]
 dev = [
     "pytest>=8.0.0",
@@ -21,6 +27,7 @@ dev = [
     "nanobind>=2.4.0",
     "cmake>=3.28",
     "ninja>=1.11",
+    "jupyterlab>=4.0.0",
 ]
 
 [tool.scikit-build]

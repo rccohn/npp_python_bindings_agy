@@ -1,0 +1,9 @@
+.venv/
+.git/
+build/
+dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.so
+notebooks/.ipynb_checkpoints/
