@@ -1,3 +1,11 @@
+"""
+NPP Python Bindings
+===================
+
+High-performance GPU image processing primitives powered by NVIDIA 2D NPP (NPPI)
+with zero-copy PyTorch/CuPy interoperability and OpenCV API parity.
+"""
+
 from .image import DeviceImage
 from .enums import InterpolationMode, ThresholdType, BorderType
 from .functional import (

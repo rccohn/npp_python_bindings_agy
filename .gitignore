@@ -26,3 +26,7 @@ Makefile
 compile_commands.json
 .vscode/
 .idea/
+
+# Documentation build output
+site/
+

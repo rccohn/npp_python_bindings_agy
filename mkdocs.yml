@@ -1,0 +1,93 @@
+site_name: NPP Python Bindings
+site_description: High-performance Python bindings for NVIDIA NPP (NPPI) Image Processing
+site_author: Ryan
+repo_url: https://github.com/example/npp-python-bindings
+repo_name: npp-python-bindings
+
+theme:
+  name: material
+  language: en
+  palette:
+    # Dark mode (default)
+    - scheme: slate
+      primary: teal
+      accent: cyan
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+    # Light mode
+    - scheme: default
+      primary: teal
+      accent: cyan
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - navigation.indexes
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.code.annotate
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+          options:
+            docstring_style: google
+            show_root_heading: true
+            show_source: true
+            show_signature_annotations: true
+            separate_signature: true
+            heading_level: 2
+            merge_init_into_class: true
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.arithmatex:
+      generic: true
+  - tables
+  - attr_list
+  - toc:
+      permalink: true
+
+extra_javascript:
+  - https://polyfill.io/v3/polyfill.min.js?features=es6
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
+
+nav:
+  - Home: index.md
+  - Getting Started:
+      - Quickstart: quickstart.md
+      - Docker & Jupyter: docker.md
+  - User Guide:
+      - Memory Model & Streams: user-guide/memory-model.md
+      - Image Operations: user-guide/operations.md
+      - Performance Benchmarks: user-guide/benchmarks.md
+  - Developer Guide:
+      - Adding New Primitives: developer-guide/adding-operations.md
+      - Architecture & C++ Bindings: developer-guide/architecture.md
+  - API Reference:
+      - npp.functional: api/functional.md
+      - npp.DeviceImage: api/image.md
+      - npp.enums: api/enums.md

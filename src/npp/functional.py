@@ -13,7 +13,25 @@ def rgb_to_gray(
     stream: Optional[Union[int, Any]] = None,
     dst: Optional[DeviceImage] = None,
 ) -> DeviceImage:
-    """Convert an 8uC3 image to 8uC1 grayscale using ITU-R BT.601 coefficients."""
+    """
+    Convert a 3-channel (8uC3) color image to a 1-channel (8uC1) grayscale image.
+
+    Uses ITU-R BT.601 standard luminance coefficients:
+    $Y = 0.299 \\cdot R + 0.587 \\cdot G + 0.114 \\cdot B$.
+    Matches `cv2.cvtColor(src, cv2.COLOR_BGR2GRAY)` or `cv2.COLOR_RGB2GRAY`.
+
+    Args:
+        src: 3-channel input DeviceImage.
+        is_bgr: True if input color ordering is BGR (OpenCV default), False if RGB.
+        stream: Optional CUDA stream.
+        dst: Optional pre-allocated destination DeviceImage of shape `(H, W)`.
+
+    Returns:
+        Grayscale DeviceImage (8uC1).
+
+    Raises:
+        ValueError: If src does not have 3 channels or dst has mismatched dimensions.
+    """
     if src.channels != 3:
         raise ValueError(f"rgb_to_gray requires an image with 3 channels, got {src.channels}")
     if dst is None:
@@ -30,7 +48,24 @@ def gaussian_blur(
     stream: Optional[Union[int, Any]] = None,
     dst: Optional[DeviceImage] = None,
 ) -> DeviceImage:
-    """Apply Gaussian Blur with replicate border to an 8uC1 image."""
+    """
+    Smooth an 8uC1 image using a Gaussian filter kernel with replicate boundary padding.
+
+    Uses NPP's hardware-accelerated `nppiFilterGaussBorder_8u_C1R_Ctx`. Kernel sigma
+    follows $\\sigma = 0.4 + (\\text{ksize} / 2) \\cdot 0.6$. Matches `cv2.GaussianBlur`.
+
+    Args:
+        src: 1-channel input DeviceImage.
+        ksize: Square kernel size; must be one of {3, 5, 7, 9, 11, 13, 15}. Defaults to 3.
+        stream: Optional CUDA stream.
+        dst: Optional pre-allocated destination DeviceImage of identical size.
+
+    Returns:
+        Filtered DeviceImage (8uC1).
+
+    Raises:
+        ValueError: If src does not have 1 channel or ksize is invalid.
+    """
     if src.channels != 1:
         raise ValueError("gaussian_blur currently requires an 8uC1 image")
     if dst is None:
@@ -49,7 +84,27 @@ def threshold(
     stream: Optional[Union[int, Any]] = None,
     dst: Optional[DeviceImage] = None,
 ) -> DeviceImage:
-    """Apply thresholding operation to an 8uC1 image."""
+    """
+    Apply a threshold operation to each pixel of an 8uC1 image.
+
+    Matches the behavior of `cv2.threshold` for standard modes:
+    - `BINARY`: `dst(x, y) = maxval if src(x, y) > thresh else 0`
+    - `BINARY_INV`: `dst(x, y) = 0 if src(x, y) > thresh else maxval`
+    - `TRUNC`: `dst(x, y) = thresh if src(x, y) > thresh else src(x, y)`
+    - `TOZERO`: `dst(x, y) = src(x, y) if src(x, y) > thresh else 0`
+    - `TOZERO_INV`: `dst(x, y) = 0 if src(x, y) > thresh else src(x, y)`
+
+    Args:
+        src: 1-channel input DeviceImage.
+        thresh: Threshold value (0-255).
+        maxval: Maximum replacement value when threshold condition is met (0-255). Defaults to 255.
+        thresh_type: Type of thresholding (`ThresholdType` enum, int, or string name). Defaults to BINARY.
+        stream: Optional CUDA stream.
+        dst: Optional pre-allocated destination DeviceImage.
+
+    Returns:
+        Thresholded DeviceImage (8uC1).
+    """
     if src.channels != 1:
         raise ValueError("threshold requires an 8uC1 image")
     if isinstance(thresh_type, str):
@@ -79,7 +134,22 @@ def resize(
     stream: Optional[Union[int, Any]] = None,
     dst: Optional[DeviceImage] = None,
 ) -> DeviceImage:
-    """Resize an 8uC1 image to dsize=(width, height)."""
+    """
+    Resize an 8uC1 image to target dimensions `dsize = (width, height)`.
+
+    Uses `nppiResize_8u_C1R_Ctx`. Matches `cv2.resize`.
+
+    Args:
+        src: 1-channel input DeviceImage.
+        dsize: Target size tuple `(dst_width, dst_height)`.
+        interpolation: Interpolation mode (`NEAREST`, `LINEAR`, `CUBIC`, `LANCZOS`).
+                       Defaults to `LINEAR`.
+        stream: Optional CUDA stream.
+        dst: Optional pre-allocated destination DeviceImage matching `dsize`.
+
+    Returns:
+        Resized DeviceImage (8uC1) of dimensions `dsize`.
+    """
     if src.channels != 1:
         raise ValueError("resize requires an 8uC1 image")
     dst_w, dst_h = dsize
@@ -101,8 +171,23 @@ def warp_affine(
     dst: Optional[DeviceImage] = None,
 ) -> DeviceImage:
     """
-    Apply 2x3 affine warp transformation to an 8uC1 image matching cv2.warpAffine.
-    By default (inverse_map=False), M is the forward mapping matrix from src to dst.
+    Apply a 2x3 affine transformation matrix to an 8uC1 image.
+
+    Drop-in replacement for `cv2.warpAffine`. By default, `M` is the standard
+    forward transformation matrix (from source to destination). The inverse is computed
+    automatically for the underlying backward mapping kernel `nppiWarpAffineBack`.
+
+    Args:
+        src: 1-channel input DeviceImage.
+        M: 2x3 transformation matrix (from `cv2.getRotationMatrix2D` or `cv2.getAffineTransform`).
+        dsize: Output image dimensions `(dst_width, dst_height)`.
+        interpolation: Interpolation mode (`LINEAR`, `NEAREST`, `CUBIC`). Defaults to LINEAR.
+        inverse_map: Set to True if `M` is already the inverse (destination to source) mapping matrix.
+        stream: Optional CUDA stream.
+        dst: Optional pre-allocated destination DeviceImage.
+
+    Returns:
+        Warped DeviceImage (8uC1) of size `dsize`.
     """
     if src.channels != 1:
         raise ValueError("warp_affine requires an 8uC1 image")
@@ -143,8 +228,23 @@ def warp_perspective(
     dst: Optional[DeviceImage] = None,
 ) -> DeviceImage:
     """
-    Apply 3x3 perspective warp transformation to an 8uC1 image matching cv2.warpPerspective.
-    By default (inverse_map=False), M is the forward mapping matrix from src to dst.
+    Apply a 3x3 perspective (projective) transformation matrix to an 8uC1 image.
+
+    Drop-in replacement for `cv2.warpPerspective`. By default, `M` is the standard
+    forward transformation matrix (from `cv2.getPerspectiveTransform`). The inverse is
+    computed automatically for `nppiWarpPerspectiveBack`.
+
+    Args:
+        src: 1-channel input DeviceImage.
+        M: 3x3 transformation matrix.
+        dsize: Output image dimensions `(dst_width, dst_height)`.
+        interpolation: Interpolation mode (`LINEAR`, `NEAREST`, `CUBIC`). Defaults to LINEAR.
+        inverse_map: Set to True if `M` is already the inverse mapping matrix.
+        stream: Optional CUDA stream.
+        dst: Optional pre-allocated destination DeviceImage.
+
+    Returns:
+        Warped DeviceImage (8uC1) of size `dsize`.
     """
     if src.channels != 1:
         raise ValueError("warp_perspective requires an 8uC1 image")
@@ -177,7 +277,21 @@ def sub(
     stream: Optional[Union[int, Any]] = None,
     dst: Optional[DeviceImage] = None,
 ) -> DeviceImage:
-    """Saturated subtraction (src1 - src2) for 8uC1 images, matching cv2.subtract."""
+    """
+    Subtract `src2` from `src1` with unsigned saturation: $\\text{clamp}_{0..255}(src1 - src2)$.
+
+    Matches `cv2.subtract(src1, src2)`.
+
+    Args:
+        src1: 1-channel first operand DeviceImage.
+        src2: 1-channel second operand DeviceImage.
+        scale_factor: Power-of-two scaling exponent ($2^{-\\text{scale\\_factor}}$). Defaults to 0 (unscaled).
+        stream: Optional CUDA stream.
+        dst: Optional pre-allocated destination DeviceImage.
+
+    Returns:
+        Difference DeviceImage (8uC1).
+    """
     if src1.channels != 1 or src2.channels != 1:
         raise ValueError("sub requires 8uC1 images")
     if src1.width != src2.width or src1.height != src2.height:
@@ -197,7 +311,20 @@ def absdiff(
     stream: Optional[Union[int, Any]] = None,
     dst: Optional[DeviceImage] = None,
 ) -> DeviceImage:
-    """Absolute difference |src1 - src2| for 8uC1 images, matching cv2.absdiff."""
+    """
+    Calculate the absolute per-element difference: $|src1 - src2|$.
+
+    Matches `cv2.absdiff(src1, src2)`.
+
+    Args:
+        src1: 1-channel first operand DeviceImage.
+        src2: 1-channel second operand DeviceImage.
+        stream: Optional CUDA stream.
+        dst: Optional pre-allocated destination DeviceImage.
+
+    Returns:
+        Absolute difference DeviceImage (8uC1).
+    """
     if src1.channels != 1 or src2.channels != 1:
         raise ValueError("absdiff requires 8uC1 images")
     if src1.width != src2.width or src1.height != src2.height:
@@ -212,5 +339,10 @@ def absdiff(
     return dst
 
 def sync(stream: Optional[Union[int, Any]] = None):
-    """Synchronize the specified stream or the entire device."""
+    """
+    Block host execution until all queued operations in the specified stream (or device) complete.
+
+    Args:
+        stream: Optional CUDA stream. If None, synchronizes the entire CUDA device (`cudaDeviceSynchronize`).
+    """
     _npp_c.cuda_sync(_to_stream_ptr(stream))

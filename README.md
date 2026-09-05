@@ -291,3 +291,22 @@ uv run pytest -v tests/
 docker compose run --rm npp-jupyter uv run pytest -v tests/
 ```
 
+---
+
+## 📚 Documentation Site
+
+We provide a comprehensive documentation site built with [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/) and [mkdocstrings](https://mkdocstrings.github.io/):
+
+- **Local Preview Server**:
+  ```bash
+  uv run mkdocs serve
+  ```
+  Then open `http://127.0.0.1:8000` in your browser for live-reloading documentation.
+
+- **Static Site Build**:
+  ```bash
+  uv run mkdocs build --strict
+  ```
+  Builds HTML files into `./site/`.
+
+
