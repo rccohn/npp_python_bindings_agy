@@ -279,7 +279,59 @@ def test_erode(synthetic_gray):
     assert corr > 0.98
 ```
 
-### Step 7: Build and Verify
+### Step 7: Update Documentation
+
+Consistent documentation is vital for both human users and AI coding assistants. When adding a new function or file, update documentation in the following locations:
+
+#### A. Source Code Docstrings (Google Style)
+In `src/npp/functional.py` (or your new module file), document the function with Google-style docstrings:
+- Concise summary and mathematical formulation.
+- Clear `Args`, `Returns`, and `Raises` sections with type hints.
+- Note on OpenCV equivalence (e.g. `Matches cv2.erode(...)`).
+> **Note**: Our documentation generator ([`mkdocstrings`](https://mkdocstrings.github.io/)) automatically parses these docstrings into interactive API references with signature formatting and source code inspection.
+
+#### B. User Guide (`docs/user-guide/operations.md`)
+Add an explanatory section describing:
+- The mathematical background or algorithm.
+- Parameter nuances (e.g., supported kernel sizes, anchor points, border types).
+- A self-contained code snippet showing end-to-end usage.
+
+#### C. If Adding a New File or Submodule
+If your changes introduce a new Python module (e.g., `src/npp/morphology.py`) or a new documentation topic:
+1. **Export symbols**: In `src/npp/__init__.py`, import the new functions/classes and add them to `__all__`.
+2. **Create API doc page**: Add `docs/api/<module_name>.md` with the `mkdocstrings` plugin directive:
+   ```markdown
+   # `npp.<module_name>`
+
+   ::: npp.<module_name>
+       options:
+         show_root_heading: false
+         show_source: true
+         heading_level: 2
+   ```
+3. **Register in `mkdocs.yml`**: Add the new file to the navigation tree under `nav:` in `mkdocs.yml`:
+   ```yaml
+   nav:
+     - API Reference:
+         - npp.<module_name>: api/<module_name>.md
+   ```
+4. **C++ files**: If introducing a new C++ source file (e.g., `src/cpp/morphology.cpp`), register it in `CMakeLists.txt` inside `add_library(_npp_c MODULE ...)` and document any new C++ classes in `docs/developer-guide/architecture.md`.
+
+#### D. Update `README.md`
+Add the new primitive to the **Supported Operations** table in `README.md` with:
+- Operation name (e.g. `erode`)
+- NPPI kernel name (e.g. `nppiErode_8u_C1R_Ctx`)
+- OpenCV equivalent (e.g. `cv2.erode(src, kernel)`)
+
+#### E. Verify Documentation Build
+Ensure there are no broken links, malformed markdown, or docstring parsing errors:
+```bash
+uv run mkdocs build --strict
+```
+
+---
+
+### Step 8: Build and Verify
 ```bash
 # Rebuild the editable package
 uv pip install -e .
@@ -289,6 +341,9 @@ uv run pytest -v tests/
 
 # Run the test suite inside Docker
 docker compose run --rm npp-jupyter uv run pytest -v tests/
+
+# Verify documentation builds cleanly
+uv run mkdocs build --strict
 ```
 
 ---
