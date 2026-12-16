@@ -1,8 +1,12 @@
 # NVIDIA NPP Python Bindings
 
+Results from playing around with antigravity for the common use case of helping transition from prototype to production. Aside from this one-line disclaimer, everything in this repo is generated.
+
 High-performance Python bindings for **NVIDIA NPPI (NVIDIA Performance Primitives - Image Processing)** built with [nanobind](https://github.com/wjakob/nanobind) and [scikit-build-core](https://github.com/scikit-build/scikit-build-core).
 
 Designed to make migrating CPU prototypes (OpenCV / NumPy) to GPU-accelerated production pipelines seamless, intuitive, and blisteringly fast.
+
+
 
 ---
 
